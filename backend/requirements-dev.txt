@@ -1,0 +1,4 @@
+-r deps_layer.txt
+boto3
+pytest
+moto[dynamodb,server]

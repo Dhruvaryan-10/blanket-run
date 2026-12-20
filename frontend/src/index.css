@@ -1,0 +1,152 @@
+@import "@fontsource-variable/inter-tight";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Tight Variable", "Nirmala UI", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-night: #0b1638;
+  --color-cobalt: #1f3a8f;
+  --color-ice: #c3d0f5;
+  --color-sand: #f0e6d3;
+  --color-wool: #fbf6ea;
+  --color-amber: #f5a524;
+  --color-ember: #95450b;
+}
+
+@layer base {
+  body {
+    @apply bg-sand font-sans text-lg leading-relaxed text-night antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply leading-[1.05] font-medium tracking-tight text-balance;
+  }
+  em {
+    @apply font-serif font-normal tracking-normal italic;
+    font-size: 1.1em;
+    line-height: 0.9;
+  }
+  ::selection {
+    @apply bg-amber text-night;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-3 outline-cobalt;
+  }
+  .on-night :focus-visible {
+    @apply outline-amber;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-13 cursor-pointer items-center justify-center gap-4 rounded-md px-5 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn:has(.arrow) {
+    @apply justify-between pr-1.5;
+  }
+  .btn-amber {
+    @apply bg-amber text-night hover:bg-[#ffb840];
+  }
+  .btn-night {
+    @apply bg-night text-wool hover:bg-cobalt;
+  }
+  .btn-wool {
+    @apply bg-wool text-night hover:bg-white;
+  }
+  .btn-line {
+    @apply border border-night/50 hover:bg-wool;
+  }
+  .arrow {
+    @apply grid size-10 shrink-0 place-items-center rounded-sm bg-night text-amber;
+  }
+  .arrow svg {
+    @apply transition-transform duration-200;
+  }
+  .btn:hover:enabled .arrow svg,
+  a.btn:hover .arrow svg {
+    @apply translate-x-0.5;
+  }
+  .btn-night .arrow {
+    @apply bg-amber text-night;
+  }
+  .label {
+    @apply font-mono text-sm;
+  }
+  .card {
+    @apply rounded-xl border border-night/15 bg-wool;
+  }
+
+  /* Thin column lines behind the page, aligned to the content width. */
+  .lines {
+    @apply max-sm:bg-none!;
+    background: repeating-linear-gradient(90deg, rgb(11 22 56 / 0.09) 0 1px, transparent 1px calc((100% - 1px) / 4)) center /
+      min(72rem, 100% - 2rem) 100% no-repeat;
+  }
+  /* Paper grain over everything; a flat tile, so it costs nothing to scroll. */
+  .grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0.13;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .28 0 0 0 0 .3 0 0 0 .9 -.15'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Halftone dots that thin out towards the top. */
+  .halftone {
+    position: relative;
+    isolation: isolate;
+    @apply bg-cobalt;
+  }
+  .halftone::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(circle, #93aaea 1.6px, transparent 2.1px) 0 0 / 8px 8px,
+      radial-gradient(circle, #93aaea 1.6px, transparent 2.1px) 4px 4px / 8px 8px;
+    mask: radial-gradient(120% 90% at 80% 110%, #000, transparent 75%);
+  }
+  /* Woven blanket trim */
+  .weave {
+    height: 40px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='40'%3E%3Cpath d='M16 8 28 20 16 32 4 20Z' fill='%23fbf6ea'/%3E%3Cpath d='M16 14 22 20 16 26 10 20Z' fill='%231f3a8f'/%3E%3C/svg%3E") center / 32px 40px repeat-x,
+      linear-gradient(#fbf6ea 0 2px, #95450b 2px 5px, transparent 5px 35px, #95450b 35px 38px, #fbf6ea 38px) #f5a524;
+  }
+
+  .focus-in {
+    animation: focus-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  @keyframes focus-in {
+    from {
+      opacity: 0;
+      filter: blur(10px);
+    }
+  }
+  .flow-line {
+    stroke-dasharray: 5 6;
+    animation: flow 1.2s linear infinite;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -11;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .focus-in,
+    .flow-line {
+      animation: none;
+    }
+    .btn,
+    .arrow svg {
+      transition: none;
+    }
+  }
+}

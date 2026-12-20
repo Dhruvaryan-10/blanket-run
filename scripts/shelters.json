@@ -1,0 +1,12 @@
+[
+  {"id": "del-01", "name": "Garmahat Night Shelter", "type": "Night shelter", "city": "Delhi", "area": "Kashmere Gate", "serves": ["Civil Lines", "Chandni Chowk", "Red Fort", "Old Delhi", "ISBT"]},
+  {"id": "del-02", "name": "Aasra Rain Basera", "type": "Night shelter", "city": "Delhi", "area": "Nizamuddin", "serves": ["Lajpat Nagar", "Jangpura", "Sarai Kale Khan", "Defence Colony", "Okhla"]},
+  {"id": "del-03", "name": "Dhoop Relief Centre", "type": "NGO drop point", "city": "Delhi", "area": "Dwarka", "serves": ["Janakpuri", "Uttam Nagar", "Palam", "Najafgarh"]},
+  {"id": "noi-01", "name": "Saanjh Winter Shelter", "type": "Night shelter", "city": "Noida", "area": "Sector 62", "serves": ["Sector 63", "Sector 61", "Sector 59", "Indirapuram", "Vaishali"]},
+  {"id": "noi-02", "name": "Ummeed Drop Point", "type": "NGO drop point", "city": "Noida", "area": "Sector 18", "serves": ["Sector 15", "Sector 16", "Sector 27", "Botanical Garden", "Film City"]},
+  {"id": "gur-01", "name": "Chhaon Night Shelter", "type": "Night shelter", "city": "Gurugram", "area": "Sector 29", "serves": ["MG Road", "IFFCO Chowk", "DLF Phase 1", "DLF Phase 2", "Cyber City"]},
+  {"id": "gur-02", "name": "Saathi Relief Point", "type": "NGO drop point", "city": "Gurugram", "area": "Sohna Road", "serves": ["Sector 49", "Sector 47", "Sector 56", "Badshahpur"]},
+  {"id": "lko-01", "name": "Nawabi Rain Basera", "type": "Night shelter", "city": "Lucknow", "area": "Charbagh", "serves": ["Alambagh", "Aminabad", "Hussainganj", "Kaiserbagh"]},
+  {"id": "lko-02", "name": "Gomti Warmth Centre", "type": "NGO drop point", "city": "Lucknow", "area": "Gomti Nagar", "serves": ["Hazratganj", "Indira Nagar", "Vibhuti Khand", "Aliganj"]},
+  {"id": "chd-01", "name": "Nigh Community Shelter", "type": "Community shelter", "city": "Chandigarh", "area": "Sector 17", "serves": ["Sector 16", "Sector 22", "Sector 35", "Sector 43", "Manimajra"]}
+]

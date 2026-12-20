@@ -1,0 +1,11 @@
+.venv/
+node_modules/
+dist/
+.aws-sam/
+__pycache__/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.zip
+backend/deps_layer/

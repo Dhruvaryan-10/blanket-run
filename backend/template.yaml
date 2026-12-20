@@ -1,0 +1,128 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Blanket Run - AI-matched winter relief donations
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: global.amazon.nova-2-lite-v1:0
+    Description: Bedrock inference profile ID the agent calls
+  BedrockFoundationModel:
+    Type: String
+    Default: amazon.nova-2-lite-v1:0
+    Description: Foundation model behind that profile (scopes the IAM permission)
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: Frontend origin allowed by CORS, e.g. https://main.abc123.amplifyapp.com
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    Environment:
+      Variables:
+        DONATIONS_TABLE: !Ref DonationsTable
+        SHELTERS_TABLE: !Ref SheltersTable
+
+Resources:
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, PATCH, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 300
+      # The API is public, so cap how fast anyone can spend Bedrock tokens.
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  DonationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-donations"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: id, AttributeType: S}]
+      KeySchema: [{AttributeName: id, KeyType: HASH}]
+
+  SheltersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-shelters"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: id, AttributeType: S}]
+      KeySchema: [{AttributeName: id, KeyType: HASH}]
+
+  # Prebuilt by uv (see README): SAM's own pip step fails on Windows because
+  # strands -> mcp -> pywin32 has no Linux wheel.
+  DependenciesLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      ContentUri: deps_layer/
+      CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [x86_64]
+
+  CreateDonationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Layers: [!Ref DependenciesLayer]
+      CodeUri: create_donation/
+      Handler: app.handler
+      MemorySize: 1769  # one full vCPU, for a faster cold start
+      Timeout: 29
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:DeleteItem]
+              Resource: !GetAtt DonationsTable.Arn
+            - Effect: Allow
+              Action: dynamodb:Scan
+              Resource: !GetAtt SheltersTable.Arn
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${BedrockModelId}"
+                - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/${BedrockFoundationModel}"
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Method: POST, Path: /donations}
+
+  DonationsApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: donations_api/
+      Handler: app.handler
+      MemorySize: 256
+      Timeout: 10
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: [dynamodb:Scan, dynamodb:GetItem, dynamodb:UpdateItem]
+              Resource: !GetAtt DonationsTable.Arn
+      Events:
+        List:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Method: GET, Path: /donations}
+        UpdateStatus:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Method: PATCH, Path: "/donations/{id}"}
+        Stats:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Method: GET, Path: /stats}
+
+Outputs:
+  ApiUrl:
+    Description: Set this as VITE_API_URL in the frontend
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  SheltersTableName:
+    Value: !Ref SheltersTable
+  CreateDonationFunctionName:
+    Value: !Ref CreateDonationFunction
